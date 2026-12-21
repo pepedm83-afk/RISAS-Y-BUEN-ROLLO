@@ -21,7 +21,7 @@ assert.equal(c.attendanceSeatStates(base,{...person,activityPeople:0},{confirmed
 assert.equal(c.attendanceSeatStates(base,{...person,mealPeople:0},{confirmed:2},{activity:2,meal:0}).length,1,'Solo actividad has no meal wait');
 const detail=el('details'),summary=el('summary','Persona');summary.className='attendee-summary';detail.append(summary);c.document.body.append(detail);
 c.appendSeatWaitNotice(summary,base,person,cases({activity:0,meal:2}));let badge=summary.querySelector('button'),preview=summary.querySelector('.seat-status-preview');
-assert(badge);assert(preview.hidden);badge.click();assert(!preview.hidden);assert(!detail.open,'Inspecting the wait must not open the full attendee record');assert.match(preview.textContent,/Actividad · ⏳ 2 en espera/);assert.match(preview.textContent,/Comida · ✅ 2 con plaza/);assert.equal(badge.getAttribute('aria-expanded'),'true');badge.click();assert(preview.hidden);
+assert(badge);assert.equal(badge.textContent,'🎟️ Sin plaza');assert(preview.hidden);badge.click();assert(!preview.hidden);assert(!detail.open,'Inspecting the wait must not open the full attendee record');assert.match(preview.textContent,/Actividad · ⏳ 2 sin plaza/);assert.match(preview.textContent,/Comida · ✅ 2 con plaza/);assert.equal(badge.getAttribute('aria-expanded'),'true');badge.click();assert(preview.hidden);
 const full=el('summary');c.appendSeatWaitNotice(full,base,person,cases({activity:2,meal:2}));assert.equal(full.childNodes.length,0,'Fully confirmed attendees have no waiting notice');
 assert.equal(dataReads,0,'Toggling must use loaded data only');
 (async()=>{
@@ -32,7 +32,7 @@ assert.equal(dataReads,0,'Toggling must use loaded data only');
   assert.equal(!!notice,counts.activity<2||counts.meal<2,'Non-admin viewer sees the wait of another attendee');
   const icons=[...s.children].filter(n=>n.tagName==='SPAN'&&!n.className).map(n=>n.textContent).join(' ');
   assert.equal(icons.includes('🎟️'),counts.activity>0);assert.equal(icons.includes('🍽️'),counts.meal>0,'Food icon represents confirmed meals only');
-  if(notice){const before=rosterReads;notice.click();assert.equal(rosterReads,before);assert(!outer.open);}
+  if(notice){assert.equal(notice.textContent,[counts.activity<2?'🎟️':'',counts.meal<2?'🍽️':''].filter(Boolean).join(' ')+' Sin plaza');const before=rosterReads;notice.click();assert.equal(rosterReads,before);assert(!outer.open);}
   host.remove();
  }
  assert.equal(dataReads,0);new vm.SourceTextModule(src);console.log('OK: public notice, activity/meal independently, companions, partial and shared places, confirmed icons only, click without opening attendee or reading data; module parses.');
